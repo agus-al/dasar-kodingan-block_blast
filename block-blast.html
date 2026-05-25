@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Block Blast Sederhana</title>
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #2c3e50; margin: 0; }
+        canvas { border: 2px solid #ecf0f1; background: #34495e; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const gridSize = 8;
+        const cellSize = canvas.width / gridSize;
+
+        let grid = [];
+        for (let i = 0; i < gridSize; i++) {
+            grid[i] = new Array(gridSize).fill(0);
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let row = 0; row < gridSize; row++) {
+                for (let col = 0; col < gridSize; col++) {
+                    if (grid[row][col] === 1) {
+                        ctx.fillStyle = '#e74c3c';
+                        ctx.fillRect(col * cellSize, row * cellSize, cellSize - 2, cellSize - 2);
+                    } else {
+                        ctx.strokeStyle = '#7f8c8d';
+                        ctx.strokeRect(col * cellSize, row * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+        }
+
+        function checkFullRow() {
+            for (let row = 0; row < gridSize; row++) {
+                if (grid[row].every(cell => cell === 1)) {
+                    for (let r = row; r > 0; r--) {
+                        grid[r] = [...grid[r-1]];
+                    }
+                    grid[0] = new Array(gridSize).fill(0);
+                }
+            }
+        }
+
+        function placeBlock(row, col) {
+            if (row + 1 < gridSize && col + 1 < gridSize) {
+                if (grid[row][col] === 0 && grid[row+1][col] === 0 && 
+                    grid[row][col+1] === 0 && grid[row+1][col+1] === 0) {
+                    
+                    grid[row][col] = 1;
+                    grid[row+1][col] = 1;
+                    grid[row][col+1] = 1;
+                    grid[row+1][col+1] = 1;
+
+                    checkFullRow();
+                    drawGrid();
+                } else {
+                    alert('Area tidak kosong!');
+                }
+            } else {
+                alert('Terlalu dekat dengan tepi!');
+            }
+        }
+
+        canvas.addEventListener('click', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            const col = Math.floor(x / cellSize);
+            const row = Math.floor(y / cellSize);
+            placeBlock(row, col);
+        });
+
+        drawGrid();
+    </script>
+</body>
+</html>
